@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>MATH QUEST</title>
+<meta name="claude:search" content="MATH QUEST là game giải đố toán học chơi trên trình duyệt, giao diện xanh đen neon. Người chơi qua 6 màn với 24 câu hỏi đại số, hình học, bất đẳng thức, phương trình, số học và logic; có điểm, mạng sống, đồng hồ đếm ngược, gợi ý và lời giải. Tương tự các game trivia, quiz toán.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050b1a;--panel:#0b1730;--line:#1b3358;--tx:#e6f1ff;--mut:#8fa8c9;--cy:#19f0ff;--mg:#ff3df2;--ok:#7dff6a;--bad:#ff4d6d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(900px 500px at 15% -10%,#0f2a55 0,transparent 60%),radial-gradient(700px 500px at 100% 110%,#2a0f4d 0,transparent 60%),var(--bg);color:var(--tx);font-family:"Sora",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;opacity:.18;mask-image:radial-gradient(circle at 50% 40%,#000 0,transparent 75%);-webkit-mask-image:radial-gradient(circle at 50% 40%,#000 0,transparent 75%);animation:drift 20s linear infinite}
+@keyframes drift{to{background-position:44px 44px}}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;opacity:0;transform:translateY(14px) scale(.985);pointer-events:none;transition:opacity .4s,transform .4s;overflow-y:auto}
+.screen.on{opacity:1;transform:none;pointer-events:auto}
+.wrap{width:100%;max-width:640px;margin:auto}
+h1{font-size:clamp(2.6rem,10vw,4.6rem);font-weight:800;margin:0;letter-spacing:.02em;line-height:1;color:var(--cy);text-shadow:0 0 18px rgba(25,240,255,.6),0 0 50px rgba(25,240,255,.25)}
+h1 span{color:var(--mg);text-shadow:0 0 18px rgba(255,61,242,.6),0 0 50px rgba(255,61,242,.25)}
+h2{font-size:1.7rem;margin:0 0 6px;font-weight:800}
+p.sub{color:var(--mut);margin:14px 0 28px;line-height:1.6}
+.btn{font:inherit;font-weight:600;color:var(--tx);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 22px;cursor:pointer;transition:transform .15s,box-shadow .2s,border-color .2s}
+.btn:hover{border-color:var(--cy);box-shadow:0 0 18px rgba(25,240,255,.3);transform:translateY(-2px)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,.opt:focus-visible,.lv:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+.btn.pri{background:var(--cy);color:#02111a;border-color:var(--cy);box-shadow:0 0 24px rgba(25,240,255,.45)}
+.btn.pri:hover{box-shadow:0 0 36px rgba(25,240,255,.8)}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row.c{justify-content:center}
+.stat{color:var(--mut);font-size:.9rem;margin-top:22px}
+.stat b{color:var(--tx)}
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:22px 0}
+.lv{font:inherit;text-align:left;color:var(--tx);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;transition:.2s}
+.lv:hover:not(:disabled){border-color:var(--mg);box-shadow:0 0 20px rgba(255,61,242,.3);transform:translateY(-3px)}
+.lv:disabled{opacity:.4;cursor:not-allowed}
+.lv b{display:block;font-size:1.05rem;margin-bottom:4px}
+.lv small{color:var(--mut);display:block;margin-bottom:8px}
+.stars{color:var(--cy);letter-spacing:3px;text-shadow:0 0 8px var(--cy)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-size:.95rem}
+.hud .pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.hud .hearts{color:var(--bad);text-shadow:0 0 8px var(--bad);letter-spacing:2px}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--mg),var(--cy));box-shadow:0 0 12px var(--cy);transition:width .1s linear}
+.bar.low i{background:var(--bad);box-shadow:0 0 12px var(--bad)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px 22px;margin-bottom:16px}
+.cat{color:var(--mg);font-size:.85rem;margin-bottom:10px}
+.q{font-size:clamp(1.15rem,3.6vw,1.5rem);line-height:1.5;font-weight:600}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.opts{grid-template-columns:1fr}}
+.opt{font:inherit;font-size:1.1rem;font-weight:600;color:var(--tx);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;text-align:left;display:flex;gap:12px;align-items:center;transition:.18s}
+.opt kbd{font:inherit;font-size:.8rem;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+.opt:hover:not(:disabled){border-color:var(--cy);box-shadow:0 0 16px rgba(25,240,255,.3);transform:translateY(-2px)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:rgba(125,255,106,.12);box-shadow:0 0 20px rgba(125,255,106,.4)}
+.opt.no{border-color:var(--bad);background:rgba(255,77,109,.12);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin-top:16px;border-radius:12px;border:1px solid var(--line);padding:16px 18px;line-height:1.6;display:none;background:rgba(11,23,48,.9)}
+.fb.show{display:block;animation:pop .35s}
+.fb.ok{border-color:var(--ok)}.fb.no{border-color:var(--bad)}
+.fb strong{display:block;margin-bottom:4px}
+.fb.ok strong{color:var(--ok)}.fb.no strong{color:var(--bad)}
+.hint{margin-top:12px;color:var(--cy);font-size:.95rem;display:none}
+.hint.show{display:block;animation:pop .3s}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.tools{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.big{font-size:3rem;margin:6px 0}
+.float{position:fixed;pointer-events:none;font-weight:800;color:var(--ok);text-shadow:0 0 10px var(--ok);animation:up 1s forwards;z-index:9}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="s-menu"><div class="wrap" style="text-align:center">
+  <h1>MATH <span>QUEST</span></h1>
+  <p class="sub">24 câu đố, 6 màn chơi, từ số học cơ bản đến tư duy nâng cao.<br>Bạn có 3 mạng mỗi màn. Trả lời nhanh để nhận thêm điểm.</p>
+  <div class="row c"><button class="btn pri" id="b-start">Bắt đầu</button><button class="btn" id="b-levels">Chọn màn</button></div>
+  <div class="stat">Điểm cao nhất: <b id="best">0</b> &nbsp;|&nbsp; Phím tắt: 1–4 chọn đáp án, Enter để tiếp tục</div>
+</div></section>
+
+<section class="screen" id="s-levels"><div class="wrap">
+  <h2>Chọn màn</h2><div style="color:var(--mut)">Hoàn thành một màn để mở màn tiếp theo.</div>
+  <div class="lvgrid" id="lvgrid"></div>
+  <button class="btn" id="b-back">Quay lại</button>
+</div></section>
+
+<section class="screen" id="s-game"><div class="wrap">
+  <div class="hud"><span class="pill" id="h-lv"></span><span class="pill">Điểm <b id="h-score">0</b></span><span class="pill hearts" id="h-lives"></span></div>
+  <div class="bar" id="bar"><i id="bari"></i></div>
+  <div class="card"><div class="cat" id="cat"></div><div class="q" id="q"></div></div>
+  <div class="opts" id="opts"></div>
+  <div class="tools"><button class="btn" id="b-hint">Gợi ý (−20 điểm)</button><span style="color:var(--mut);font-size:.9rem" id="h-q"></span></div>
+  <div class="hint" id="hint"></div>
+  <div class="fb" id="fb"></div>
+  <div class="row c" style="margin-top:14px"><button class="btn pri" id="b-next" style="display:none">Tiếp tục</button></div>
+</div></section>
+
+<section class="screen" id="s-end"><div class="wrap" style="text-align:center">
+  <div class="big stars" id="e-stars"></div>
+  <h2 id="e-title"></h2>
+  <p class="sub" id="e-text"></p>
+  <div class="row c" id="e-btns"></div>
+</div></section>
+
+<script>
+const CATS={1:"Số học",2:"Phương trình",3:"Hình học",4:"Bất đẳng thức",5:"Tư duy logic",6:"Thử thách nâng cao"};
+const LVN={1:"Khởi động",2:"Giải phương trình",3:"Hình học",4:"Bất đẳng thức",5:"Logic & đếm",6:"Bậc thầy"};
+const TIME={1:60,2:55,3:50,4:45,5:40,6:35};
+// o[0] luôn là đáp án đúng, sẽ được xáo trộn khi chơi
+const Q=[
+{l:1,q:"Tính: 17 + 28 × 2",o:["73","90","76","62"],h:"Nhân chia trước, cộng trừ sau.",e:"28 × 2 = 56, rồi 17 + 56 = 73."},
+{l:1,q:"15% của 240 là bao nhiêu?",o:["36","24","32","40"],h:"15% = 10% + 5%.",e:"10% của 240 là 24, 5% là 12, tổng 36."},
+{l:1,q:"Số nguyên tố nhỏ nhất lớn hơn 50 là:",o:["53","51","57","55"],h:"Thử chia 51 cho 3.",e:"51 = 3×17 và 55 = 5×11 không là số nguyên tố; 53 chỉ chia hết cho 1 và chính nó."},
+{l:1,q:"Tính 2¹⁰ bằng bao nhiêu?",o:["1024","512","1000","2048"],h:"2⁵ = 32, vậy 2¹⁰ = 32².",e:"2¹⁰ = 32 × 32 = 1024."},
+{l:2,q:"Giải phương trình: 3x − 7 = 20. Tìm x.",o:["9","7","11","27"],h:"Chuyển −7 sang vế phải rồi chia cho 3.",e:"3x = 27 nên x = 9."},
+{l:2,q:"Phương trình x² − 5x + 6 = 0 có tổng hai nghiệm bằng:",o:["5","6","−5","1"],h:"Dùng hệ thức Vi-ét: tổng nghiệm = −b/a.",e:"Phương trình có nghiệm 2 và 3, tổng là 5 (đúng với −b/a = 5)."},
+{l:2,q:"Cho x + y = 10 và x − y = 4. Tính x·y.",o:["21","24","16","40"],h:"Cộng hai phương trình để tìm x.",e:"2x = 14 nên x = 7, y = 3, suy ra xy = 21."},
+{l:2,q:"Tìm x biết 2^(x+1) = 64.",o:["5","4","6","32"],h:"64 = 2⁶.",e:"x + 1 = 6 nên x = 5."},
+{l:3,q:"Tam giác vuông có hai cạnh góc vuông 6 và 8. Cạnh huyền dài:",o:["10","12","14","9"],h:"Dùng định lý Pythagore.",e:"6² + 8² = 36 + 64 = 100, nên cạnh huyền = 10."},
+{l:3,q:"Hình chữ nhật có chu vi 28 và chiều rộng 6. Diện tích là:",o:["48","42","56","36"],h:"Nửa chu vi = dài + rộng.",e:"Dài + rộng = 14 nên dài = 8; diện tích = 8 × 6 = 48."},
+{l:3,q:"Tổng các góc trong của một lục giác (đa giác 6 cạnh) là:",o:["720°","540°","900°","360°"],h:"Công thức: (n − 2) × 180°.",e:"(6 − 2) × 180° = 720°."},
+{l:3,q:"Hình tròn bán kính 5 có diện tích bằng:",o:["25π","10π","5π","50π"],h:"S = πr².",e:"S = π × 5² = 25π."},
+{l:4,q:"Giá trị nhỏ nhất của biểu thức x² + 4 (x thực) là:",o:["4","0","2","−4"],h:"x² luôn không âm.",e:"x² ≥ 0 nên x² + 4 ≥ 4, đạt được khi x = 0."},
+{l:4,q:"Có bao nhiêu số nguyên x thỏa 2x − 3 < 9 và x ≥ 1?",o:["5","4","6","7"],h:"Giải bất phương trình đầu tiên trước.",e:"2x < 12 nên x < 6. Kết hợp x ≥ 1: x ∈ {1,2,3,4,5}, có 5 số."},
+{l:4,q:"Cho a, b > 0 và ab = 16. Giá trị nhỏ nhất của a + b là:",o:["8","4","10","16"],h:"Bất đẳng thức Cauchy (AM-GM): a + b ≥ 2√(ab).",e:"a + b ≥ 2√16 = 8, dấu bằng xảy ra khi a = b = 4."},
+{l:4,q:"Có bao nhiêu số nguyên x thỏa |x − 3| < 2?",o:["3","2","4","5"],h:"Viết thành −2 < x − 3 < 2.",e:"1 < x < 5 nên x ∈ {2, 3, 4}, có 3 số."},
+{l:5,q:"Điền số tiếp theo: 2, 6, 12, 20, 30, ?",o:["42","40","44","36"],h:"Các số là tích của hai số nguyên liên tiếp.",e:"2=1×2, 6=2×3, 12=3×4, 20=4×5, 30=5×6; số tiếp theo là 6×7 = 42."},
+{l:5,q:"5 người bắt tay nhau, mỗi cặp đúng một lần. Có bao nhiêu cái bắt tay?",o:["10","15","20","5"],h:"Số cách chọn 2 người từ 5.",e:"C(5,2) = 5×4/2 = 10."},
+{l:5,q:"Tính tổng 1 + 2 + 3 + … + 100.",o:["5050","5000","5100","10100"],h:"Ghép cặp đầu với cuối, như Gauss.",e:"50 cặp, mỗi cặp có tổng 101, nên 50 × 101 = 5050."},
+{l:5,q:"Có bao nhiêu cách xếp 4 người thành một hàng ngang?",o:["24","12","16","8"],h:"Chọn người cho từng vị trí lần lượt.",e:"4! = 4 × 3 × 2 × 1 = 24."},
+{l:6,q:"Giải: log₂(x) + log₂(x − 2) = 3. Nghiệm hợp lệ là:",o:["x = 4","x = −2","x = 2","x = 6"],h:"Gộp logarit, nhớ điều kiện x > 2.",e:"x(x − 2) = 8 ⇔ x² − 2x − 8 = 0 ⇔ x = 4 hoặc x = −2. Điều kiện x > 2 nên chỉ nhận x = 4."},
+{l:6,q:"Nếu x + 1/x = 3 thì x² + 1/x² bằng:",o:["7","9","5","11"],h:"Bình phương hai vế.",e:"(x + 1/x)² = x² + 2 + 1/x² = 9, nên x² + 1/x² = 7."},
+{l:6,q:"Chữ số tận cùng của 7²⁰²⁶ là:",o:["9","1","3","7"],h:"Chữ số tận cùng của 7ⁿ lặp theo chu kỳ 4: 7, 9, 3, 1.",e:"2026 chia 4 dư 2, nên chữ số tận cùng giống 7² = 49, tức là 9."},
+{l:6,q:"Tung hai xúc xắc cân đối. Xác suất tổng hai mặt bằng 7 là:",o:["1/6","1/12","5/36","1/9"],h:"Đếm các cặp (a, b) có a + b = 7 trong 36 kết quả.",e:"Có 6 cặp: (1,6),(2,5),(3,4),(4,3),(5,2),(6,1). Xác suất = 6/36 = 1/6."}
+];
+
+const $=id=>document.getElementById(id);
+let st={lv:1,list:[],i:0,lives:3,score:0,streak:0,deadline:0,dur:0,done:false,hint:false,tm:null,correct:""};
+let save={unlocked:1,stars:{},best:0};
+try{const s=JSON.parse(localStorage.getItem("mathquest")||"null");if(s)save=Object.assign(save,s)}catch(e){}
+function persist(){try{localStorage.setItem("mathquest",JSON.stringify(save))}catch(e){}}
+
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function menu(){$("best").textContent=save.best;show("s-menu")}
+function levels(){
+  const g=$("lvgrid");g.innerHTML="";
+  for(let l=1;l<=6;l++){
+    const b=document.createElement("button");b.className="lv";b.disabled=l>save.unlocked;
+    const s=save.stars[l]||0;
+    b.innerHTML=`<b>Màn ${l}: ${LVN[l]}</b><small>${CATS[l]} · ${TIME[l]} giây/câu</small><span class="stars">${l>save.unlocked?"Đang khóa":"★".repeat(s)+"☆".repeat(3-s)}</span>`;
+    b.onclick=()=>startLevel(l,0);g.appendChild(b);
+  }
+  show("s-levels");
+}
+function startLevel(l,score){
+  st.lv=l;st.list=Q.filter(x=>x.l===l);st.i=0;st.lives=3;st.score=score;st.streak=0;
+  show("s-game");loadQ();
+}
+function hud(){
+  $("h-lv").textContent="Màn "+st.lv;$("h-score").textContent=st.score;
+  $("h-lives").textContent="♥".repeat(st.lives)+"♡".repeat(3-st.lives);
+  $("h-q").textContent="Câu "+(st.i+1)+"/"+st.list.length;
+}
+function loadQ(){
+  const q=st.list[st.i];st.done=false;st.hint=false;st.correct=q.o[0];
+  $("cat").textContent=CATS[q.l];$("q").textContent=q.q;
+  $("hint").classList.remove("show");$("fb").className="fb";$("b-next").style.display="none";
+  $("b-hint").disabled=false;
+  const box=$("opts");box.innerHTML="";
+  shuffle(q.o).forEach((t,k)=>{
+    const b=document.createElement("button");b.className="opt";b.innerHTML=`<kbd>${k+1}</kbd><span>${t}</span>`;
+    b.dataset.v=t;b.onclick=()=>answer(b);box.appendChild(b);
+  });
+  hud();st.dur=TIME[st.lv]*1000;st.deadline=Date.now()+st.dur;
+  clearInterval(st.tm);tick();st.tm=setInterval(tick,100);
+}
+function tick(){
+  const left=Math.max(0,st.deadline-Date.now());
+  $("bari").style.width=(left/st.dur*100)+"%";
+  $("bar").classList.toggle("low",left/st.dur<.25);
+  if(left<=0&&!st.done)answer(null);
+}
+function answer(btn){
+  if(st.done)return;st.done=true;clearInterval(st.tm);
+  const q=st.list[st.i],left=Math.max(0,st.deadline-Date.now());
+  const ok=btn&&btn.dataset.v===st.correct;
+  document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.dataset.v===st.correct)b.classList.add("ok")});
+  const fb=$("fb");
+  if(ok){
+    st.streak++;
+    const gain=100+Math.round(left/st.dur*50)+(st.streak>1?(st.streak-1)*10:0);
+    st.score+=gain;floatText("+"+gain,btn);
+    fb.className="fb show ok";
+    fb.innerHTML=`<strong>Chính xác! +${gain} điểm${st.streak>1?" (chuỗi "+st.streak+")":""}</strong>${q.e}`;
+  }else{
+    st.streak=0;st.lives--;if(btn)btn.classList.add("no");
+    fb.className="fb show no";
+    fb.innerHTML=`<strong>${btn?"Chưa đúng":"Hết giờ"}! Bạn mất 1 mạng.</strong>Gợi ý: ${q.h}<br>Lời giải: ${q.e}`;
+  }
+  $("b-hint").disabled=true;hud();
+  const n=$("b-next");n.style.display="";
+  n.textContent=st.lives<=0?"Xem kết quả":(st.i+1>=st.list.length?"Hoàn thành màn":"Câu tiếp theo");
+  n.focus({preventScroll:true});
+}
+function floatText(t,el){
+  const r=el.getBoundingClientRect(),f=document.createElement("div");
+  f.className="float";f.textContent=t;f.style.left=(r.left+r.width/2-20)+"px";f.style.top=r.top+"px";
+  document.body.appendChild(f);setTimeout(()=>f.remove(),1000);
+}
+function next(){
+  if(!st.done)return;
+  if(st.lives<=0)return finish(false);
+  st.i++;if(st.i>=st.list.length)return finish(true);
+  loadQ();
+}
+function finish(win){
+  clearInterval(st.tm);
+  if(st.score>save.best)save.best=st.score;
+  const btns=$("e-btns");btns.innerHTML="";
+  const add=(t,f,p)=>{const b=document.createElement("button");b.className="btn"+(p?" pri":"");b.textContent=t;b.onclick=f;btns.appendChild(b)};
+  if(win){
+    const s=st.lives;save.stars[st.lv]=Math.max(save.stars[st.lv]||0,s);
+    if(st.lv<6)save.unlocked=Math.max(save.unlocked,st.lv+1);
+    $("e-stars").textContent="★".repeat(s)+"☆".repeat(3-s);
+    if(st.lv<6){
+      $("e-title").textContent="Hoàn thành màn "+st.lv+"!";
+      $("e-text").textContent="Tổng điểm: "+st.score+". Màn "+(st.lv+1)+" ("+LVN[st.lv+1]+") đã mở.";
+      add("Màn tiếp theo",()=>startLevel(st.lv+1,st.score),true);
+    }else{
+      $("e-title").textContent="Bạn đã chinh phục MATH QUEST!";
+      $("e-text").textContent="Tổng điểm: "+st.score+". Điểm cao nhất: "+save.best+".";
+    }
+    add("Chơi lại màn này",()=>startLevel(st.lv,0));
+  }else{
+    $("e-stars").textContent="✕";
+    $("e-title").textContent="Hết mạng!";
+    $("e-text").textContent="Bạn dừng ở màn "+st.lv+" với "+st.score+" điểm. Xem lại lời giải và thử lại nhé.";
+    add("Chơi lại",()=>startLevel(st.lv,0),true);
+  }
+  add("Chọn màn",levels);add("Menu",menu);
+  persist();show("s-end");
+}
+
+$("b-start").onclick=()=>startLevel(1,0);
+$("b-levels").onclick=levels;
+$("b-back").onclick=menu;
+$("b-next").onclick=next;
+$("b-hint").onclick=()=>{
+  if(st.done||st.hint)return;st.hint=true;st.score=Math.max(0,st.score-20);hud();
+  const h=$("hint");h.textContent="Gợi ý: "+st.list[st.i].h;h.classList.add("show");$("b-hint").disabled=true;
+};
+document.addEventListener("keydown",e=>{
+  if(!$("s-game").classList.contains("on"))return;
+  if(e.key>="1"&&e.key<="4"&&!st.done){const b=document.querySelectorAll(".opt")[+e.key-1];if(b)answer(b)}
+  else if(e.key==="Enter"&&st.done){e.preventDefault();next()}
+});
+menu();
+</script>
+</body>
+</html>
